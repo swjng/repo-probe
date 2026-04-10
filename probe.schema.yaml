@@ -1,0 +1,36 @@
+# probe.yaml schema — one file per target repository
+# Place at: probes/<name>/probe.yaml
+
+repo: https://github.com/owner/repo   # required
+name: short-name                       # required, used as directory name
+
+build:
+  type: cmake | pip | cargo | make | script  # required
+  # cmake
+  steps:
+    - cmake .. -DOPTION=ON
+    - ninja -j$(nproc)
+  python_path: python/               # optional: add to PYTHONPATH after build
+  # pip
+  package: torch                     # pip install <package>
+  extras: []                         # pip install <package>[extras]
+  # script
+  script: ./build.sh                 # arbitrary build script
+
+install:                             # pip packages to install before build
+  - numpy
+  - onnx
+
+# API surface hints for use case generation
+api_surface:
+  - module.Class
+  - module.function
+
+# What behaviors to cover — drives /init use case generation
+coverage_goals:
+  - "end-to-end compile and run"
+  - "custom operator"
+
+# Optional: environment variables set during test runs
+env:
+  MY_VAR: value
